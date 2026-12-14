@@ -5,20 +5,31 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#1f3b2c;background:#cfeeff url(fon.jpg) center/cover fixed;padding:28px 18px}
 h1{text-align:center;color:#2e7d32;font-size:34px;margin-bottom:6px}
-p.top{text-align:center;margin-bottom:22px}
+p.top{text-align:center;margin-bottom:22px;max-width:760px;margin-left:auto;margin-right:auto}
 p.top a{color:#2e7d32;font-weight:700}
-.grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.grid{max-width:1200px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:22px}
 .v{background:rgba(255,255,255,.94);border-radius:24px;padding:14px;box-shadow:0 12px 30px rgba(20,80,40,.2)}
-.v video{width:100%;border-radius:14px;display:block;background:#000}
-.v b{display:block;font-size:19px;margin:10px 4px 2px}
-.v span{font-size:14px;opacity:.8;margin:0 4px}
-.v a{float:right;font-size:14px;color:#2e7d32}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000}
+.screen iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0}
+.screen:fullscreen{border-radius:0}
+.row{display:flex;justify-content:space-between;align-items:center;margin:10px 4px 0;gap:10px}
+.row b{font-size:19px}.row span{display:block;font-size:14px;opacity:.8;font-weight:400}
+.row button{font:inherit;font-weight:700;border:none;border-radius:14px;padding:8px 14px;background:#e8f5e9;color:#1b5e20;cursor:pointer;white-space:nowrap}
+.dl{font-size:13px;margin:8px 4px 0;opacity:.8}.dl a{color:#2e7d32}
 </style></head><body>
 <h1>🎬 Книжка-Знайка и робот Цифрик</h1>
-<p class="top">Видео для урока · <a href="./">← назад</a></p>
+<p class="top">Нажмите «▶ Смотреть» — персонажи говорят тем же голосом, что и в презентации (голос браузера; лучше всего в Chrome или Edge). · <a href="./">← назад</a></p>
 <div class="grid">
- <div class="v"><video controls preload="metadata" src="znayka.mp4"></video><b>1. Письмо Книжки-Знайки</b><span>Этап 2 · 26 с</span><a href="znayka.mp4" download>скачать</a></div>
- <div class="v"><video controls preload="metadata" src="robot.mp4"></video><b>2. Робот решил пример</b><span>Этап 5 · 19 с</span><a href="robot.mp4" download>скачать</a></div>
- <div class="v"><video controls preload="metadata" src="robot-sorry.mp4"></video><b>3. Робот исправляет ошибку</b><span>Этап 5, после ответа детей · 17 с</span><a href="robot-sorry.mp4" download>скачать</a></div>
- <div class="v"><video controls preload="metadata" src="znayka-final.mp4"></video><b>4. Ура! Парк построен</b><span>Финал · 15 с</span><a href="znayka-final.mp4" download>скачать</a></div>
-</div></body></html>
+ <div class="v"><div class="screen"><iframe src="scene.html?clip=1&live=1" allow="fullscreen"></iframe></div><div class="row"><b>1. Письмо Книжки-Знайки<span>Этап 2 · около 30 с</span></b><button onclick="fs(this)">⛶ На весь экран</button></div><div class="dl">MP4 без голоса для монтажа: <a href="znayka.mp4" download>скачать</a></div></div>
+ <div class="v"><div class="screen"><iframe src="scene.html?clip=2&live=1" allow="fullscreen"></iframe></div><div class="row"><b>2. Робот решил пример<span>Этап 5 · около 20 с</span></b><button onclick="fs(this)">⛶ На весь экран</button></div><div class="dl">MP4 без голоса для монтажа: <a href="robot.mp4" download>скачать</a></div></div>
+ <div class="v"><div class="screen"><iframe src="scene.html?clip=3&live=1" allow="fullscreen"></iframe></div><div class="row"><b>3. Робот исправляет ошибку<span>После ответа детей · около 20 с</span></b><button onclick="fs(this)">⛶ На весь экран</button></div><div class="dl">MP4 без голоса для монтажа: <a href="robot-sorry.mp4" download>скачать</a></div></div>
+ <div class="v"><div class="screen"><iframe src="scene.html?clip=4&live=1" allow="fullscreen"></iframe></div><div class="row"><b>4. Ура! Парк построен<span>Финал · около 15 с</span></b><button onclick="fs(this)">⛶ На весь экран</button></div><div class="dl">MP4 без голоса для монтажа: <a href="znayka-final.mp4" download>скачать</a></div></div>
+</div>
+<script>
+function fit(){document.querySelectorAll('.screen').forEach(s=>{const f=s.querySelector('iframe');const k=Math.min(s.clientWidth/1280,s.clientHeight/720);f.style.transform=`translate(${(s.clientWidth-1280*k)/2}px,${(s.clientHeight-720*k)/2}px) scale(${k})`})}
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));fit();
+function fs(b){const s=b.closest('.v').querySelector('.screen');document.fullscreenElement?document.exitFullscreen():s.requestFullscreen()}
+// играет только один ролик за раз
+addEventListener('message',e=>{if(e.data==='playing')document.querySelectorAll('iframe').forEach(f=>{if(f.contentWindow!==e.source)try{f.contentWindow.stopAll()}catch(_){}})});
+</script>
+</body></html>

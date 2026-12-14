@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:720px;overflow:hidden;background:#000;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif}
+#st{position:relative;width:1280px;height:720px;overflow:hidden}
+#bg{position:absolute;inset:-30px;background:url(img/park.jpg) center/cover;filter:blur(7px) saturate(1.15) brightness(1.08)}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.2) 60%,rgba(255,255,255,.45))}
+#bgSharp{position:absolute;inset:0;background:url(img/park.jpg) center/cover;display:none}
+.chip{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#ffb703;color:#fff;font-weight:800;font-size:24px;border-radius:30px;padding:8px 26px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+/* книжка */
+.book{position:absolute;width:590px;height:612px;transform-origin:0 0}
+.book img{position:absolute;left:0;top:0;width:590px;height:612px}
+.arm{transform-origin:156px 236px}
+.lid{position:absolute;width:76px;height:92px;top:103px;border-radius:50%;background:#97dfe1;transform-origin:top}
+.mouth{position:absolute;left:246px;top:192px;width:146px;height:82px;background:url(img/book_body.png) -246px -192px/590px 612px no-repeat;transform-origin:50% 8%}
+/* робот */
+#robot{position:absolute;width:330px}
+#robot img{width:330px;display:block;filter:drop-shadow(0 26px 22px rgba(0,60,120,.35))}
+#waves{position:absolute;display:flex;gap:6px;align-items:center}
+#waves i{display:block;width:9px;border-radius:5px;background:#5ee7ff;box-shadow:0 0 10px #5ee7ff}
+/* облачко и субтитры */
+.bubble{position:absolute;background:#fff;border:6px solid #ffb703;border-radius:36px;padding:28px 34px;box-shadow:0 18px 40px rgba(0,0,0,.18);color:#1f3b2c;font-weight:700;line-height:1.35;display:flex;align-items:center}
+.bubble .w{border-radius:8px;padding:0 3px;transition:none}
+.bubble .w.on{background:#fff3b0;color:#b45309}
+.bubble .w.fut{color:#9aa8a0}
+.tailL::before{content:"";position:absolute;left:-40px;top:46%;border:20px solid transparent;border-right-color:#ffb703}
+.tailR::before{content:"";position:absolute;right:-40px;top:30%;border:20px solid transparent;border-left-color:#ffb703}
+.holo{position:absolute;border-radius:30px;background:linear-gradient(160deg,rgba(10,40,70,.94),rgba(20,70,110,.9));border:4px solid #5ee7ff;box-shadow:0 0 36px rgba(94,231,255,.5);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}
+.eq{font-size:86px;text-shadow:0 0 16px #5ee7ff;font-family:"Cambria Math","Segoe UI",Georgia,serif;white-space:nowrap}
+.cur{display:inline-block;width:7px;height:70px;background:#5ee7ff;vertical-align:middle;margin-left:6px}
+.strike{position:relative;display:inline-block}
+.strike i{position:absolute;left:-4%;top:50%;height:10px;background:#ff5252;border-radius:6px;transform:rotate(-6deg)}
+.bf{position:absolute;font-size:40px;z-index:1}
+.bubble,.holo,.book,#robot,.title,.chip{z-index:5}
+.conf{position:absolute;font-size:34px}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none}
+.title{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;text-shadow:0 5px 0 #2e7d32,0 10px 26px rgba(0,0,0,.4)}
+</style></head>
+<body><div id="st">
+<div id="bg"></div><div id="bgSharp"></div>
+<div id="layer"></div>
+<div id="fade"></div>
+</div>
+<script>
+const CLIPS={
+ 1:{chip:"Письмо от Книжки-Знайки",who:"book",speakAt:2.6,
+    text:"Здравствуйте, ребята! Я — Книжка-Знайка. Я хочу создать самый красивый парк в городе. Но мне нужна ваша помощь! Нужно посадить деревья, вырастить цветы, поставить скамейки и украсить фонтаны. Для этого нужно решить математические задания. Справитесь ли вы?"},
+ 2:{chip:"Робот Цифрик",who:"robot",speakAt:2.8,
+    text:"Здравствуйте, ребята! Я — робот Цифрик, искусственный интеллект. Я умею решать примеры очень быстро. Посмотрите: 32 · 20 = 64. Я уверен, что мой ответ правильный!"},
+ 3:{chip:"Робот Цифрик исправляет ошибку",who:"robot",speakAt:1.2,
+    text:"Ой! Я умножил 32 только на 2 и забыл умножить на 10. Спасибо, ребята! Теперь я знаю: 32 · 20 = 640. Всегда проверяйте ответы искусственного интеллекта!"},
+ 4:{chip:"",who:"book",speakAt:2.8,
+    text:"Спасибо вам, юные математики! Благодаря вам у нас самый красивый парк в городе. Вы — настоящие архитекторы! До новых встреч!"}
+};
+const clip=+(new URLSearchParams(location.search).get('clip')||1);const C=CLIPS[clip];
+// разметка речи: слова со временем
+const WPS=0.43, PAUSE=0.45;
+const sentences=C.text.match(/[^.!?]+[.!?]/g).map(s=>s.trim());
+let tt=C.speakAt;const words=[];
+sentences.forEach((s,si)=>{s.split(' ').forEach(w=>{const len=w.replace(/[^А-Яа-яЁё0-9]/g,'').length;const d=w==='·'||w==='='?0.32:Math.max(0.28,WPS*(0.55+len/9));words.push({w,s:si,t0:tt,t1:tt+d});tt+=d});tt+=PAUSE});
+const SPEECH_END=tt-PAUSE;window.DURATION=+(SPEECH_END+1.8).toFixed(2);
+const L=document.getElementById('layer');
+function el(h){const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstChild;L.appendChild(e);return e}
+function bookEl(){return el(`<div class="book"><img class="arm" src="img/book_arm.png"><img src="img/book_body.png"><div class="lid" style="left:234px"></div><div class="lid" style="left:325px"></div><div class="mouth"></div></div>`)}
+let chip=C.chip?el(`<div class="chip">${C.chip}</div>`):null;
+let book,robot,waves,bubble,holo,eqEl,bfs=[],confs=[];
+const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+var speaking=function(t){return words.find(w=>t>=w.t0&&t<w.t1)};
+function bubbleHTML(t){const cw=words.filter(w=>t>=w.t0);const cur=cw.length?cw[cw.length-1]:words[0];const si=t<words[0].t0?0:cur.s;
+  return words.filter(w=>w.s===si).map(w=>`<span class="w ${t>=w.t0&&t<w.t1+PAUSE*0.6&&w===cur?'on':t<w.t0?'fut':''}">${w.w}</span>`).join(' ')}
+// построение сцены
+if(clip===1){book=bookEl();bubble=el(`<div class="bubble tailL" style="left:560px;top:130px;width:660px;height:380px;font-size:42px"></div>`)}
+if(clip===4){document.getElementById('bg').style.display='none';document.getElementById('bgSharp').style.display='block';
+  el(`<div class="title" style="top:30px;font-size:60px">Ура! Наш парк построен!</div>`);book=bookEl();
+  bubble=el(`<div class="bubble tailL" style="left:520px;top:200px;width:700px;height:300px;font-size:40px"></div>`)}
+if(clip===2||clip===3){holo=el(`<div class="holo" style="left:70px;top:110px;width:760px;height:300px"><div class="eq"></div><div style="font-size:26px;color:#9eefff;margin-top:10px" id="hsub"></div></div>`);eqEl=holo.querySelector('.eq');
+  robot=el(`<div id="robot"><img src="img/robot.png"></div>`);waves=el(`<div id="waves">${'<i></i>'.repeat(7)}</div>`);
+  bubble=el(`<div class="bubble" style="left:70px;top:460px;width:1140px;height:200px;font-size:38px;border-color:#5ee7ff"></div>`)}
+if(clip!==1){for(let i=0;i<5;i++)bfs.push(el(`<div class="bf">🦋</div>`))}
+if(clip===4||clip===3){for(let i=0;i<40;i++)confs.push(el(`<div class="conf">${['🌸','⭐','🦋','🌷','🎉','🌼','✨'][i%7]}</div>`))}
+let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const cdata=confs.map(()=>({x:rnd()*1280,d:rnd()*1.5,v:180+rnd()*160,r:rnd()*360}));
+
+window.renderAt=function(t){
+  const sp=speaking(t);
+  // книжка
+  if(book){const k=clip===1?0.78:0.72;let x,y=clip===1?150:200;
+    if(clip===1){const p=ease(t/2.2);x=1300+(70-1300)*p;}else{const p=ease(t/2.2);x=-500+(40+500)*p;}
+    const hop=t<2.2?Math.abs(Math.sin(t*Math.PI*2.2))*-26:0;const bob=-7*(1-Math.cos(2*Math.PI*t/2.4));
+    book.style.transform=`translate(${x}px,${y+hop+bob}px) scale(${k}) rotate(${Math.sin(t*2.6)*1.2}deg)`;
+    const waving=t<4||(sp&&sp.s===0)||t>SPEECH_END-0.5;book.querySelector('.arm').style.transform=`rotate(${waving?Math.sin(t*2*Math.PI/1.1)*15:0}deg)`;
+    const b=(t%4.2);const lid=b>3.9&&b<4.08?1:0;book.querySelectorAll('.lid').forEach(l=>l.style.transform=`scaleY(${lid})`);
+    let m=1;if(sp){const ph=(t-sp.t0)/(sp.t1-sp.t0);m=1+0.24*Math.abs(Math.sin(ph*Math.PI*Math.max(1,Math.round((sp.t1-sp.t0)/0.17))))}
+    book.querySelector('.mouth').style.transform=`scale(${1+(m-1)*0.15},${m})`}
+  // робот
+  if(robot){let x,y,rot=0;
+    if(clip===2){const p=ease(t/2.4);const a=[1450,-350],c1=[1250,40],c2=[1350,380],e=[900,110];const q=1-p;
+      x=q*q*q*a[0]+3*q*q*p*c1[0]+3*q*p*p*c2[0]+p*p*p*e[0];y=q*q*q*a[1]+3*q*q*p*c1[1]+3*q*p*p*c2[1]+p*p*p*e[1];rot=(1-p)*25}
+    else{x=900;y=110;rot=t<1.0?Math.sin(t*18)*8:0;
+      const happy=words.find(w=>w.w.startsWith('640'));if(happy&&t>happy.t0&&t<happy.t0+1.2)y-=Math.abs(Math.sin((t-happy.t0)*Math.PI*2.5))*40}
+    y+=-9*(1-Math.cos(2*Math.PI*t/2));robot.style.transform=`translate(${x}px,${y}px) rotate(${rot}deg)`;
+    waves.style.transform=`translate(${x-70}px,${y+120}px)`;waves.querySelectorAll('i').forEach((b,i)=>{const h=sp?14+Math.abs(Math.sin(t*14+i*1.3))*46:6;b.style.height=h+'px';b.style.opacity=sp?1:.35})}
+  // табло
+  if(eqEl){const key=words.find(w=>w.w==='32'&&words[words.indexOf(w)+1]&&words[words.indexOf(w)+1].w==='·')||words[0];
+    if(clip===2){const full='32 · 20 = 64';const n=t<key.t0?0:Math.min(full.length,Math.floor((t-key.t0)/0.12)+1);eqEl.innerHTML=full.slice(0,n)+(Math.floor(t*2)%2?'<span class="cur"></span>':'<span class="cur" style="opacity:0"></span>');
+      holo.querySelector('#hsub').textContent=n>=full.length?'«Я уверен, что прав!»':''}
+    else{const w640=words.find(w=>w.w.startsWith('640'));const w10=words.find(w=>w.w.startsWith('10'));
+      const s=w10?clamp((t-w10.t0)/0.5,0,1):0;const show=w640&&t>w640.t0;
+      eqEl.innerHTML=`32 · 20 = <span class="strike">64<i style="width:${s*108}%"></i></span>${show?` <span style="color:#7CFF9B">640</span>`:''}`;
+      holo.querySelector('#hsub').textContent=t>(w10?w10.t0:99)?'забыл умножить на 10':''}}
+  if(bubble){const show=t>=C.speakAt-0.3;bubble.style.opacity=show?clamp((t-C.speakAt+0.3)/0.4,0,1):0;bubble.style.transform=`scale(${show?0.9+0.1*ease((t-C.speakAt+0.3)/0.4):0.9})`;bubble.innerHTML='<div>'+bubbleHTML(t)+'</div>'}
+  bfs.forEach((b,i)=>{const T=14+i*3,ph=(t/T+i*0.21)%1;const x=-60+ph*1400,y=140+i*90+Math.sin(ph*Math.PI*4+i)*60;b.style.transform=`translate(${x}px,${y}px) scaleX(${0.45+0.55*Math.abs(Math.sin(t*12+i))})`});
+  if(clip===4){document.getElementById('bgSharp').style.transform=`scale(${1+t*0.004})`}
+  confs.forEach((c,i)=>{const start=clip===4?0.8+c.d:(()=>{const w=words.find(w=>w.w.startsWith('640'));return w?w.t0+c.d*0.6:99})();const dt=t-start;
+    c.el=confs[i];confs[i].style.display=dt>0&&dt<4.5?'block':'none';confs[i].style.transform=`translate(${cdata[i].x}px,${-50+dt*cdata[i].v}px) rotate(${cdata[i].r+dt*200}deg)`});
+  const D=window.DURATION;document.getElementById('fade').style.opacity=t<0.4?1-t/0.4:t>D-0.5?(t-(D-0.5))/0.5:0;
+  window.SPEAKING=!!sp;
+};
+
+/* ===== ЖИВОЙ РЕЖИМ: тот же голос, что в презентациях (синтез речи браузера) ===== */
+const LIVE=/live/.test(location.search);
+const VOICE={book:{pitch:1.25,rate:1.0},robot:{pitch:0.6,rate:1.0}}[C.who];
+let ruVoice=null;function pickVoice(){const v=speechSynthesis.getVoices();ruVoice=v.find(x=>/ru/i.test(x.lang)&&/Google|Microsoft|Milena|Irina|Svetlana|Dariya/i.test(x.name))||v.find(x=>/^ru/i.test(x.lang))||null}
+let liveSpeaking=false,started=false,t0=0,playing=false,doneAt=null;
+function now(){return (performance.now()-t0)/1000}
+function shiftFrom(i,to){const d=to-words[i].t0;if(Math.abs(d)<0.01)return;for(let j=i;j<words.length;j++){words[j].t0+=d;words[j].t1+=d}}
+function speakSentence(k){
+  if(k>=sentences.length){liveSpeaking=false;doneAt=now();window.DURATION=doneAt+1.8;return}
+  const idx=words.findIndex(w=>w.s===k);shiftFrom(idx,now());
+  const spoken=sentences[k].replace(/ · /g,' умножить на ').replace(/ = /g,' равно ').replace(/—/g,',');
+  const u=new SpeechSynthesisUtterance(spoken);u.lang='ru-RU';u.pitch=VOICE.pitch;u.rate=VOICE.rate;if(ruVoice)u.voice=ruVoice;
+  const same=spoken===sentences[k];const sw=words.filter(w=>w.s===k);let pos=[],p=0;sw.forEach(w=>{pos.push(p);p+=w.w.length+1});
+  u.onstart=()=>{liveSpeaking=true;shiftFrom(idx,now())};
+  u.onboundary=e=>{if(!same||(e.name&&e.name!=='word'))return;let j=0;for(let q=0;q<pos.length;q++)if(pos[q]<=e.charIndex)j=q;shiftFrom(idx+j,now())};
+  const planned=sw[sw.length-1].t1-sw[0].t0;let st=now();
+  const fin=()=>{const el=now()-st;if(el<planned*0.4){liveSpeaking=true;setTimeout(()=>{liveSpeaking=false;setTimeout(()=>speakSentence(k+1),Math.round(PAUSE*600))},Math.round((planned-el)*1000));return}
+    const last=sw[sw.length-1];if(last.t1>now()){last.t1=now()}liveSpeaking=false;setTimeout(()=>speakSentence(k+1),Math.round(PAUSE*600))};
+  u.onend=fin;u.onerror=fin;
+  if(!('speechSynthesis' in window)){fin();return}
+  speechSynthesis.speak(u);
+}
+if(LIVE){
+  const ov=document.createElement('div');ov.id='ov';ov.innerHTML='<button id="pb">▶ Смотреть</button>';
+  Object.assign(ov.style,{position:'absolute',inset:0,display:'flex',alignItems:'center',justifyContent:'center',zIndex:50,background:'rgba(0,0,0,.25)'});
+  document.getElementById('st').appendChild(ov);
+  const pb=ov.querySelector('#pb');Object.assign(pb.style,{font:'inherit',fontSize:'40px',fontWeight:'800',padding:'20px 46px',borderRadius:'50px',border:'6px solid #fff',background:'#43a047',color:'#fff',cursor:'pointer',boxShadow:'0 10px 30px rgba(0,0,0,.3)'});
+  if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+  const origSpeaking=speaking;speaking=function(t){return liveSpeaking?origSpeaking(t):null};
+  window.play=function(){speechSynthesis.cancel();location.hash='';
+    // сброс времени слов
+    let tt=C.speakAt;words.forEach((w,i)=>{if(i>0&&w.s!==words[i-1].s)tt+=PAUSE;const d=w.t1-w.t0;w.t0=tt;w.t1=tt+d;tt+=d});
+    window.DURATION=999;doneAt=null;started=false;t0=performance.now();playing=true;ov.style.display='none';parent.postMessage&&parent.postMessage('playing','*')};
+  pb.onclick=()=>window.play();
+  window.stopAll=function(){speechSynthesis.cancel();playing=false;ov.style.display='flex';pb.textContent='▶ Смотреть'};
+  (function loop(){if(playing){const t=now();if(!started&&t>=C.speakAt){started=true;speakSentence(0)}
+      renderAt(Math.min(t,window.DURATION));if(doneAt&&t>window.DURATION){playing=false;ov.style.display='flex';pb.textContent='↻ Ещё раз'}}
+    requestAnimationFrame(loop)})();
+  renderAt(C.speakAt+0.6);document.getElementById('fade').style.opacity=0;
+}
+else if(!/render/.test(location.search)){const t0=performance.now();(function loop(){const t=(performance.now()-t0)/1000%window.DURATION;renderAt(t);requestAnimationFrame(loop)})()}else renderAt(0);
+
+</script></body></html>

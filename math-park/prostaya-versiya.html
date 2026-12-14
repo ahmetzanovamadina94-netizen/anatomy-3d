@@ -491,7 +491,7 @@ speechSynthesis&&speechSynthesis.getVoices();
 document.querySelectorAll('video.vid').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ok'));v.load()});
 (function(){const im=document.getElementById('parkImg');im.onload=()=>im.classList.add('ok');if(im.complete&&im.naturalWidth)im.classList.add('ok')})();
 function playOrSayText(vid,text,p,r){const v=document.getElementById(vid);speechSynthesis.cancel();
-  if(v&&v.readyState>=2){if(v.style.position==='fixed'){v.style.cssText='';v.classList.add('ok')}v.currentTime=0;v.play()}else say(text,p,r)}
+  if(false&&v&&v.readyState>=2){if(v.style.position==='fixed'){v.style.cssText='';v.classList.add('ok')}v.currentTime=0;v.play()}else say(text,p,r)}
 function playOrSay(vid,textId,p,r){playOrSayText(vid,document.getElementById(textId).innerText,p,r)}
 function stopAll(){speechSynthesis.cancel();document.querySelectorAll('video').forEach(v=>v.pause())}
 /* разминка */
