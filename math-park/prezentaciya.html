@@ -96,12 +96,12 @@ html,body{height:100%;overflow:hidden;background:#123524;font-family:"Trebuchet 
 .popIn{animation:popIn calc(.7s*var(--speed)) cubic-bezier(.2,1.6,.4,1) both}
 @keyframes popIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 /* ===== Цветы ===== */
-.flowers{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:10px}
+.flowers{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:10px}
 .fl{position:relative;height:430px;cursor:pointer}
 .fl .stem{position:absolute;left:50%;bottom:0;width:14px;height:190px;margin-left:-7px;background:linear-gradient(90deg,#3c9a3c,#66bb6a);border-radius:8px}
 .fl .leafL,.fl .leafR{position:absolute;bottom:70px;width:70px;height:34px;background:#5cb85c;border-radius:0 100% 0 100%}
 .fl .leafL{left:calc(50% - 70px);transform:rotate(-20deg)}.fl .leafR{left:50%;transform:scaleX(-1) rotate(-20deg)}
-.fl .head{position:absolute;left:50%;top:20px;width:250px;height:250px;margin-left:-125px}
+.fl .head{position:absolute;left:50%;top:20px;width:250px;height:250px;margin-left:-125px;scale:.86;transform-origin:50% 60%}
 .fl .petal{position:absolute;left:95px;top:0;width:60px;height:125px;border-radius:50% 50% 45% 45%;transform-origin:30px 125px;background:linear-gradient(var(--c1),var(--c2));transition:transform calc(.9s*var(--speed)) cubic-bezier(.2,1.4,.4,1);box-shadow:inset 0 -10px 20px rgba(0,0,0,.08)}
 .fl .core{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(#fff8d6,#ffd54f 70%,#f9a825);display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform calc(.8s*var(--speed)) cubic-bezier(.2,1.5,.4,1)}
 .fl .expr{font-size:27px;opacity:0;transition:opacity .4s .35s;text-align:center;line-height:1.15}
@@ -571,7 +571,7 @@ const CONFIG={
   bookFinal:"Спасибо вам, юные математики! Благодаря вам у нас самый красивый парк в городе. Вы настоящие архитекторы! До новых встреч!",
   robotSay:"Здравствуйте, ребята! Я искусственный интеллект, робот Цифрик. Я решил пример: тридцать два умножить на двадцать равно шестьдесят четыре. Я уверен, что мой ответ правильный!",
   robotSorry:"Ой! Я умножил только на два и забыл умножить на десять. Спасибо, ребята! Теперь я знаю: тридцать два умножить на двадцать равно шестьсот сорок.",
-  warmup:[["(20 + 2) · 4",88,"#ff8fab","#ff4d79"],["(200 + 40) · 2",480,"#ffd166","#f4a100"],["3 · (300 + 10)",930,"#b39ddb","#7e57c2"],["3 · (30 + 2)",96,"#80deea","#26a69a"]],
+  warmup:[["(20 + 2) · 4",88,"#ff8fab","#ff4d79"],["(200 + 40) · 2",480,"#ffd166","#f4a100"],["3 · (300 + 10)",930,"#b39ddb","#7e57c2"],["3 · (30 + 2)",96,"#80deea","#26a69a"],["(40 + 3) · 2",86,"#a5d6a7","#43a047"]],
   teams:[
     {name:"Цветочная поляна",icon:"🌸",cls:"c1",color:"#db2777",mission:"Посадите клумбы! В одной клумбе 23 цветка.",tasks:[["23 · 2",46],["230 · 2",460],["23 · 20",460]],star:["13 · 20",260],explain:"Объясните: как вы умножили 23 на 20?"},
     {name:"Зелёная аллея",icon:"🌳",cls:"c2",color:"#15803d",mission:"Высадите аллею! В одном ряду 34 дерева.",tasks:[["34 · 2",68],["340 · 2",680],["34 · 20",680]],star:["24 · 20",480],explain:"Объясните: на какие слагаемые вы разложили 340?"},
@@ -682,7 +682,7 @@ function enterBook(){const w=document.getElementById('book1');const b=document.g
 (function(){const box=document.getElementById('flowers');
   CONFIG.warmup.forEach(([e,a,c1,c2])=>{const f=document.createElement('div');f.className='fl';f.style.setProperty('--c1',c1);f.style.setProperty('--c2',c2);
     let petals='';for(let i=0;i<8;i++)petals+=`<div class="petal" style="--r:${i*45}deg;transform:rotate(${i*45}deg)"></div>`;
-    f.innerHTML=`<div class="stem"></div><div class="leafL"></div><div class="leafR"></div><div class="head">${petals}<div class="core"><div class="expr math">${e.replace(' · ','<br>· ').replace(/\) · /,')<br>· ')}</div></div></div><div class="ans"><button class="btn o ansb">Ответ</button><span class="ansv math">${a}</span></div>`;
+    f.innerHTML=`<div class="stem"></div><div class="leafL"></div><div class="leafR"></div><div class="head">${petals}<div class="core"><div class="expr math">${e.replace(/\) · /,')<br>· ').replace(/^(\d+) · \(/,'$1 ·<br>(')}</div></div></div><div class="ans"><button class="btn o ansb">Ответ</button><span class="ansv math">${a}</span></div>`;
     f.addEventListener('click',ev=>{if(ev.target.closest('.ansb'))return;f.classList.add('open')});
     f.querySelector('.ansb').addEventListener('click',ev=>{ev.stopPropagation();f.classList.add('answered');burst(ev.clientX,ev.clientY)});
     box.appendChild(f)})})();
