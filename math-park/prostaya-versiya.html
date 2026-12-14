@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путешествие в математический парк — 3 класс</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"Segoe UI","Trebuchet MS",Arial,sans-serif;color:#1f3b2c}
+/* ===== Живой фон парка ===== */
+#bg{position:fixed;inset:0;background:linear-gradient(#8fd3ff 0%,#c9ecff 55%,#e9f9ff 70%);z-index:0;overflow:hidden}
+.sun{position:absolute;top:5vh;right:7vw;width:13vh;height:13vh;border-radius:50%;background:radial-gradient(#fff6b0,#ffd23f 60%,#ffb703);box-shadow:0 0 60px 20px #ffe58a;animation:pulse 4s ease-in-out infinite}
+.sun::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:repeating-conic-gradient(#ffe066 0 8deg,transparent 8deg 22deg);opacity:.55;animation:spin 30s linear infinite;z-index:-1}
+.cloud{position:absolute;background:#fff;border-radius:100px;opacity:.95;animation:drift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:55%;height:160%;left:12%;top:-80%}
+.cloud::after{width:40%;height:130%;right:12%;top:-55%}
+.c1{top:8vh;width:180px;height:50px;animation-duration:60s;left:-200px}
+.c2{top:20vh;width:130px;height:38px;animation-duration:85s;animation-delay:-30s;left:-200px}
+.c3{top:4vh;width:220px;height:58px;animation-duration:110s;animation-delay:-70s;left:-250px}
+.hill{position:absolute;border-radius:50%}
+.h1{bottom:-35vh;left:-20vw;width:80vw;height:60vh;background:#7ccf6a}
+.h2{bottom:-40vh;right:-25vw;width:90vw;height:65vh;background:#5dbb57}
+.h3{bottom:-50vh;left:10vw;width:100vw;height:60vh;background:#4caf50}
+.tree{position:absolute;bottom:12vh;transform-origin:bottom center;animation:sway 5s ease-in-out infinite;font-size:9vh;filter:drop-shadow(0 4px 3px rgba(0,0,0,.15))}
+.bfly{position:absolute;font-size:4vh;animation:fly 18s ease-in-out infinite}
+/* ===== Слайды ===== */
+.slide{position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:4vh 4vw 11vh;opacity:0;pointer-events:none;transform:translateY(30px) scale(.97);transition:opacity .6s,transform .6s}
+.slide.active{opacity:1;pointer-events:auto;transform:none}
+.card{background:rgba(255,255,255,.93);border-radius:32px;box-shadow:0 20px 50px rgba(20,80,40,.25);padding:4vh 4vw;max-width:1250px;width:100%;max-height:100%;overflow:auto;position:relative;border:5px solid #fff}
+.card.clear{background:transparent;box-shadow:none;border:none}
+h1{font-size:clamp(34px,6.5vh,72px);color:#2e7d32;text-align:center;line-height:1.1;text-shadow:0 3px 0 #fff}
+h2{font-size:clamp(28px,5.2vh,54px);color:#2e7d32;text-align:center;margin-bottom:2.5vh}
+.tag{display:inline-block;background:#ffb703;color:#fff;font-weight:700;border-radius:30px;padding:.5vh 1.6vw;font-size:2.2vh;margin-bottom:1.5vh}
+.center{text-align:center}
+p,li{font-size:clamp(18px,3vh,32px);line-height:1.45}
+.big{font-size:clamp(30px,6vh,68px);font-weight:800;text-align:center}
+.math{font-family:"Cambria Math","Segoe UI",serif;font-weight:700;color:#1b5e20}
+.hl{color:#e85d04}
+.blue{color:#0077b6}
+.grid{display:grid;gap:2vh 2vw}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.box{background:#f1fbef;border:3px dashed #81c784;border-radius:22px;padding:2.2vh 1.5vw;text-align:center}
+.btn{font:inherit;font-weight:700;font-size:2.4vh;border:none;border-radius:40px;padding:1.3vh 2.2vw;background:#43a047;color:#fff;cursor:pointer;box-shadow:0 5px 0 #2e7d32;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2e7d32}
+.btn.orange{background:#fb8500;box-shadow:0 5px 0 #c26100}
+.btn.blue{background:#0096c7;box-shadow:0 5px 0 #006d8f;color:#fff}
+.btn.gray{background:#90a4ae;box-shadow:0 5px 0 #607d8b}
+/* шаги появления */
+.step{opacity:0;transform:translateY(20px) scale(.95);transition:all .5s cubic-bezier(.2,1.4,.4,1)}
+.step.shown{opacity:1;transform:none}
+.hint{position:fixed;bottom:2vh;left:2vw;font-size:1.6vh;color:#1b5e20;opacity:.6;z-index:5}
+/* навигация */
+#nav{position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;z-index:10;background:rgba(255,255,255,.85);padding:8px 14px;border-radius:40px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+#nav button{width:44px;height:44px;border-radius:50%;border:none;background:#43a047;color:#fff;font-size:22px;cursor:pointer}
+#dots{display:flex;gap:6px}
+#dots span{width:11px;height:11px;border-radius:50%;background:#c8e6c9;cursor:pointer;transition:.3s}
+#dots span.on{background:#2e7d32;transform:scale(1.4)}
+#fs{position:fixed;top:2vh;right:2vw;z-index:10;background:rgba(255,255,255,.8);border:none;border-radius:12px;padding:8px 12px;cursor:pointer;font-size:16px}
+/* персонажи */
+.hero{font-size:16vh;animation:bob 2.6s ease-in-out infinite;display:inline-block}
+.bubble{background:#fff;border:4px solid #ffb703;border-radius:30px;padding:3vh 2.5vw;position:relative;font-size:clamp(18px,3vh,30px);line-height:1.5}
+.bubble::before{content:"";position:absolute;left:-28px;top:40%;border:14px solid transparent;border-right-color:#ffb703}
+.robot{font-size:15vh;display:inline-block;animation:robo 1.2s ease-in-out infinite}
+.wrong{display:inline-block;position:relative}
+.wrong.crossed::after{content:"";position:absolute;left:-5%;top:50%;width:110%;height:8px;background:#e63946;border-radius:4px;transform:rotate(-8deg);animation:strike .5s ease-out}
+.stamp{display:inline-block;border:6px solid #2e7d32;color:#2e7d32;border-radius:16px;padding:.5vh 1.5vw;font-weight:900;transform:rotate(-6deg);font-size:5vh}
+/* разминка: цветы */
+.flowerCard{background:#fff;border-radius:24px;padding:2.5vh 1vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.08);cursor:pointer;border:4px solid #c8e6c9;transition:.3s}
+.flowerCard .ans{font-size:5vh;font-weight:800;color:#e85d04;height:7vh;display:flex;align-items:center;justify-content:center}
+.flowerCard .bud{font-size:6vh;transition:.6s;display:inline-block;filter:grayscale(1);transform:scale(.6)}
+.flowerCard.open{border-color:#ff8fab;background:#fff5f8}
+.flowerCard.open .bud{filter:none;transform:scale(1.15) rotate(360deg)}
+/* формула по шагам */
+.eq{font-size:clamp(30px,6.5vh,72px);text-align:center;line-height:1.5}
+/* команды */
+.team{border-radius:24px;padding:2vh 1vw;text-align:center;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.team .ico{font-size:6vh;display:block;animation:bob 3s ease-in-out infinite}
+.team b{display:block;font-size:2.4vh;margin:.8vh 0}
+.team .ex{background:rgba(255,255,255,.92);color:#1b5e20;border-radius:14px;padding:1vh .5vw;font-size:2.7vh;font-weight:800;line-height:1.6}
+.team .ex i{font-style:normal;color:#e85d04}
+.t1{background:#ec4899}.t2{background:#16a34a}.t3{background:#0284c7}.t4{background:#b45309}.t5{background:#7c3aed}
+/* таймер */
+#timer{font-size:12vh;font-weight:900;color:#1b5e20;font-variant-numeric:tabular-nums;text-align:center;transition:color .3s}
+#timer.end{color:#e63946;animation:shake .5s infinite}
+.bar{height:3vh;background:#e8f5e9;border-radius:20px;overflow:hidden;margin:2vh 0}
+.bar div{height:100%;background:linear-gradient(90deg,#43a047,#ffb703);width:100%;transition:width 1s linear}
+.phase{display:flex;gap:1vw;justify-content:center;margin-top:1.5vh}
+.phase span{padding:1vh 1.2vw;border-radius:16px;background:#f1f8e9;font-size:2.2vh;border:3px solid transparent}
+.phase span.on{border-color:#fb8500;background:#fff3e0;font-weight:700}
+/* парк-конструктор */
+#park{position:relative;height:52vh;border-radius:26px;overflow:hidden;background:linear-gradient(#b3e5fc 0 30%,#8bc34a 30%,#7cb342);cursor:crosshair;border:5px solid #fff;box-shadow:inset 0 -20px 40px rgba(0,0,0,.1)}
+#park .path{position:absolute;bottom:0;left:42%;width:16%;height:72%;background:#e9d8a6;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+#park .fountain{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:7vh}
+#park .item{position:absolute;transform:translate(-50%,-50%);animation:drop .7s cubic-bezier(.2,1.6,.4,1);pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.picker{display:flex;flex-wrap:wrap;gap:1vh;justify-content:center;margin-top:1.5vh}
+.picker button{font-size:4vh;background:#fff;border:4px solid #c8e6c9;border-radius:18px;padding:.4vh 1vw;cursor:pointer;transition:.2s}
+.picker button.sel{border-color:#fb8500;transform:scale(1.12);background:#fff3e0}
+.score{display:flex;gap:1vw;justify-content:center;flex-wrap:wrap;margin-top:1.2vh}
+.score div{color:#fff;border-radius:16px;padding:.8vh 1vw;font-size:2.1vh;font-weight:700}
+/* дерево знаний */
+#ktree{position:relative;height:50vh;width:100%;}
+#ktree .trunk{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:7vw;height:22vh;background:linear-gradient(90deg,#6d4c41,#8d6e63,#6d4c41);border-radius:10px 10px 0 0}
+#ktree .crown{position:absolute;bottom:18vh;left:50%;transform:translateX(-50%);width:60vh;max-width:90%;height:32vh;background:radial-gradient(ellipse at center,#a5d6a7 0,#81c784 60%,#66bb6a 100%);border-radius:50%;cursor:pointer}
+#ktree .leaf{position:absolute;font-size:4vh;animation:drop .6s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.lv{display:flex;gap:1.5vw;justify-content:center;margin-top:1.5vh;flex-wrap:wrap}
+.lv button{font:inherit;font-size:2.2vh;border:4px solid transparent;border-radius:18px;padding:1vh 1.2vw;cursor:pointer;color:#fff;font-weight:700}
+.lv button.sel{border-color:#1b5e20;transform:scale(1.06)}
+.lv .g{background:#43a047}.lv .y{background:#f9a825}.lv .r{background:#e53935}
+.cnt{font-size:2.2vh;text-align:center;margin-top:1vh}
+/* конфетти */
+.conf{position:fixed;top:-5vh;z-index:50;font-size:4vh;animation:fall linear forwards;pointer-events:none}
+table.hw{border-collapse:separate;border-spacing:1vw 1.2vh;margin:auto}
+table.hw td{background:#fff;border:3px solid #c8e6c9;border-radius:16px;padding:1.2vh 1.5vw;font-size:3.2vh;font-weight:700;text-align:center;min-width:14vw}
+.ansHw{color:#e85d04}
+.vid{max-height:34vh;max-width:28vw;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:none;background:#000}
+.vid.ok{display:block;margin:auto}
+.vid.ok + .fallback{display:none}
+#parkImg{width:100%;max-height:60vh;object-fit:cover;border-radius:24px;display:none;animation:kb 20s ease-in-out infinite alternate}
+#parkImg.ok{display:block}
+#parkImg.ok + .fallback{display:none}
+.imgwrap{overflow:hidden;border-radius:24px;border:5px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+/* анимации */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes drift{to{transform:translateX(130vw)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes robo{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes fly{0%{left:5vw;top:60vh}25%{left:30vw;top:40vh}50%{left:60vw;top:55vh}75%{left:85vw;top:35vh}100%{left:5vw;top:60vh}}
+@keyframes drop{from{transform:translate(-50%,-250%) scale(.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes strike{from{width:0}to{width:110%}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div>
+  <div class="tree" style="left:3vw">🌳</div>
+  <div class="tree" style="left:12vw;bottom:8vh;animation-delay:-1s;font-size:7vh">🌲</div>
+  <div class="tree" style="right:4vw;animation-delay:-2s">🌳</div>
+  <div class="tree" style="right:14vw;bottom:7vh;animation-delay:-3s;font-size:6vh">🌷</div>
+  <div class="bfly">🦋</div>
+  <div class="bfly" style="animation-delay:-9s;animation-duration:24s">🦋</div>
+</div>
+
+<button id="fs" onclick="toggleFS()">⛶ На весь экран</button>
+<div class="hint">← → или пробел — дальше · клик по элементам — интерактив</div>
+
+<!-- 1. Титул -->
+<section class="slide" data-title="Титул">
+  <div class="card center">
+    <span class="tag">Открытый урок математики · 3 класс</span>
+    <div style="font-size:12vh" class="pop">🏞️</div>
+    <h1>Путешествие<br>в математический парк</h1>
+    <p style="margin-top:2.5vh">Тема: <b class="math">Приёмы умножения: 32 · 2, 320 · 2, 32 · 20</b></p>
+  </div>
+</section>
+
+<!-- 2. Орг. момент -->
+<section class="slide" data-title="Приветствие">
+  <div class="card center">
+    <span class="tag">Этап 1 · 2 минуты</span>
+    <h2>Здравствуйте, ребята и гости! 👋</h2>
+    <div class="grid g3" style="margin-top:2vh">
+      <div class="box step"><div style="font-size:8vh">😊</div><p>Улыбнитесь<br>друг другу</p></div>
+      <div class="box step"><div style="font-size:8vh">🤝</div><p>Пожелайте успеха<br>соседу</p></div>
+      <div class="box step"><div style="font-size:8vh">🎒</div><p>Нам понадобятся:<br>внимание, знания, дружба</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Книжка-Знайка -->
+<section class="slide" data-title="Книжка-Знайка">
+  <div class="card">
+    <span class="tag">Этап 2 · Письмо</span>
+    <div class="grid" style="grid-template-columns:auto 1fr;align-items:center;gap:3vw">
+      <div class="center"><video class="vid" id="vZ" src="znayka.mp4" playsinline></video><div class="fallback"><span class="hero">📖</span></div><p><b>Книжка-Знайка</b></p></div>
+      <div class="bubble" id="letter">«Здравствуйте, ребята! Я хочу создать самый красивый парк в городе. Но мне нужна ваша помощь! Нужно посадить деревья, вырастить цветы, установить скамейки и украсить фонтаны. Для этого необходимо выполнить математические задания. Справитесь ли вы?»</div>
+    </div>
+    <div class="center" style="margin-top:3vh">
+      <button class="btn orange" onclick="playOrSay('vZ','letter',1.15,1.0)">▶ Письмо Книжки-Знайки</button>
+      <button class="btn gray" onclick="stopAll()">⏹</button>
+    </div>
+    <p class="center step" style="margin-top:2vh;font-size:4.5vh"><b>Поможем? — Да! 🙌</b></p>
+  </div>
+</section>
+
+<!-- 4. Проблема -->
+<section class="slide" data-title="Чему научимся?">
+  <div class="card center">
+    <span class="tag">Этап 2 · Проблемная ситуация</span>
+    <h2>Какие знания нам пригодятся?</h2>
+    <div class="grid g3">
+      <div class="box big math step">32 · 2</div>
+      <div class="box big math step">320 · 2</div>
+      <div class="box big math step">32 · 20</div>
+    </div>
+    <div class="step" style="margin-top:3vh">
+      <p>❓ Что общего у этих примеров? &nbsp; ❓ Чем они отличаются?</p>
+      <p>❓ Чему мы сегодня будем учиться?</p>
+    </div>
+    <p class="step" style="margin-top:2vh;background:#fff3e0;border-radius:18px;padding:1.5vh">🎯 Сегодня учимся умножать <b>двузначные числа на 2</b>, <b>круглые трёхзначные на 2</b> и <b>двузначные на 20</b></p>
+  </div>
+</section>
+
+<!-- 5. Разминка -->
+<section class="slide" data-title="Разминка">
+  <div class="card center">
+    <span class="tag">Этап 3 · 5 минут</span>
+    <h2>🌸 Разбуди математические цветы!</h2>
+    <p style="margin-bottom:2vh">Нажми на цветок, чтобы проверить ответ</p>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="flowerCard" onclick="bloom(this)"><span class="bud">🌷</span><div class="math" style="font-size:3.8vh">(20 + 2) · 4</div><div class="ans">?</div><i hidden>88</i></div>
+      <div class="flowerCard" onclick="bloom(this)"><span class="bud">🌼</span><div class="math" style="font-size:3.8vh">(200 + 40) · 2</div><div class="ans">?</div><i hidden>480</i></div>
+      <div class="flowerCard" onclick="bloom(this)"><span class="bud">🌻</span><div class="math" style="font-size:3.8vh">3 · (300 + 10)</div><div class="ans">?</div><i hidden>930</i></div>
+      <div class="flowerCard" onclick="bloom(this)"><span class="bud">🌺</span><div class="math" style="font-size:3.8vh">3 · (30 + 2)</div><div class="ans">?</div><i hidden>96</i></div>
+    </div>
+    <div class="step" style="margin-top:3vh;background:#e8f5e9;border-radius:18px;padding:1.5vh 2vw">
+      <p>💡 Число можно разложить на <b>удобные слагаемые</b> и умножить <b>каждое слагаемое</b> отдельно</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 32·2 -->
+<section class="slide" data-title="32 · 2">
+  <div class="card center">
+    <span class="tag">Этап 4 · Открытие нового знания</span>
+    <h2>🌳 Посадим 32 дерева в 2 ряда</h2>
+    <div class="eq math">
+      <div class="step">32 · 2 = <span class="hl">?</span></div>
+      <div class="step">= (<span class="blue">30</span> + <span class="hl">2</span>) · 2</div>
+      <div class="step">= <span class="blue">30 · 2</span> + <span class="hl">2 · 2</span></div>
+      <div class="step">= 60 + 4 = <b style="background:#fff176;border-radius:12px;padding:0 1vw">64</b> 🌳</div>
+    </div>
+    <p class="step" style="margin-top:1.5vh">✨ Это <b>распределительное свойство умножения</b></p>
+  </div>
+</section>
+
+<!-- 7. 320·2 -->
+<section class="slide" data-title="320 · 2">
+  <div class="card center">
+    <span class="tag">Этап 4 · Второй пример</span>
+    <h2>🌱 320 саженцев — увеличим в 2 раза</h2>
+    <div class="eq math">
+      <div class="step">320 · 2 = (<span class="blue">300</span> + <span class="hl">20</span>) · 2</div>
+      <div class="step">= <span class="blue">300 · 2</span> + <span class="hl">20 · 2</span></div>
+      <div class="step">= 600 + 40 = <b style="background:#fff176;border-radius:12px;padding:0 1vw">640</b> 🌱</div>
+    </div>
+    <p class="step" style="margin-top:1.5vh">Умножаем <b>сотни</b> и <b>десятки</b> отдельно</p>
+  </div>
+</section>
+
+<!-- 8. 32·20 -->
+<section class="slide" data-title="32 · 20">
+  <div class="card center">
+    <span class="tag">Этап 4 · Третий пример</span>
+    <h2>🌷 32 цветка в ряду, 20 рядов</h2>
+    <div class="grid g2">
+      <div class="box step"><p><b>1 способ</b></p>
+        <div class="math" style="font-size:4.2vh;line-height:1.6">32 · 20 = (30 + 2) · 20<br>= 30 · 20 + 2 · 20<br>= 600 + 40 = <span class="hl">640</span></div></div>
+      <div class="box step"><p><b>2 способ</b></p>
+        <div class="math" style="font-size:4.2vh;line-height:1.6">32 · 20 = 32 · 2 · 10<br>= 64 · 10<br>= <span class="hl">640</span></div></div>
+    </div>
+    <p class="step" style="margin-top:2vh">🔑 Умножить на 20 = умножить на <b>2</b>, потом на <b>10</b></p>
+  </div>
+</section>
+
+<!-- 9. Вывод -->
+<section class="slide" data-title="Вывод">
+  <div class="card">
+    <h2>📌 Математические секреты</h2>
+    <div class="grid" style="gap:2vh">
+      <div class="box step" style="text-align:left"><p>1️⃣ <b>Двузначное · 2</b> — умножаем отдельно десятки и единицы: <span class="math">32 · 2 = 60 + 4 = 64</span></p></div>
+      <div class="box step" style="text-align:left"><p>2️⃣ <b>Круглое трёхзначное · 2</b> — умножаем сотни и десятки: <span class="math">320 · 2 = 600 + 40 = 640</span></p></div>
+      <div class="box step" style="text-align:left"><p>3️⃣ <b>Число · 20</b> — сначала · 2, потом · 10: <span class="math">32 · 20 = 64 · 10 = 640</span></p></div>
+    </div>
+    <p class="center step" style="margin-top:2vh">🗣️ Кто объяснит пример <b class="math">32 · 2</b> сам?</p>
+  </div>
+</section>
+
+<!-- 10. ИИ ошибается -->
+<section class="slide" data-title="Робот ошибается?">
+  <div class="card">
+    <span class="tag">Этап 5 · ИИ · 4 минуты</span>
+    <h2>🤖 Робот ошибается?</h2>
+    <div class="grid" style="grid-template-columns:auto 1fr;align-items:center;gap:3vw">
+      <div class="center"><video class="vid" id="vR" src="robot.mp4" playsinline></video><div class="fallback"><span class="robot">🤖</span></div><p><b>Робот Цифрик</b></p></div>
+      <div class="bubble" style="border-color:#0096c7" id="robotText">«Здравствуйте, ребята! Я искусственный интеллект. Я умею решать математические примеры. Посмотрите, правильно ли я решил: 32 умножить на 20 равно 64. Я уверен, что мой ответ правильный!»</div>
+    </div>
+    <div class="center" style="margin:2vh 0">
+      <button class="btn blue" onclick="playOrSay('vR','robotText',0.7,1.05)">▶ Робот говорит</button>
+      <button class="btn gray" onclick="stopAll()">⏹</button>
+    </div>
+    <div class="big math center"><span class="wrong" id="wrongAns">32 · 20 = 64</span></div>
+    <div class="center step" style="margin-top:1vh" data-onshow="crossRobot"><span class="stamp">Ошибка! 32 · 20 = 640</span></div>
+    <p class="center step" style="margin-top:2vh">💬 Робот умножил только на 2 и забыл умножить на 10.<br><b>ИИ помогает, но проверяем его мы сами!</b></p>
+    <p class="center step" style="margin-top:1.5vh"><button class="btn blue" onclick="playOrSayText('vR2','Ой! Я умножил только на 2 и забыл умножить на 10. Спасибо, ребята! Теперь я знаю: 32 умножить на 20 равно 640. Всегда проверяйте ответы искусственного интеллекта!',0.7,1.05)">▶ Робот исправляется</button><video class="vid" id="vR2" src="robot-sorry.mp4" playsinline style="position:fixed;left:-9999px"></video></p>
+  </div>
+</section>
+
+<!-- 11. Командная работа -->
+<section class="slide" data-title="Команды">
+  <div class="card">
+    <span class="tag">Этап 6 · Командная работа</span>
+    <h2>🏕️ Пять станций математического парка</h2>
+    <div class="grid g5">
+      <div class="team t1 step"><span class="ico">🌸</span><b>Цветочная поляна</b><div class="ex">23 · 2 = <i class="a">?</i><br>230 · 2 = <i class="a">?</i><br>23 · 20 = <i class="a">?</i></div></div>
+      <div class="team t2 step"><span class="ico">🌳</span><b>Зелёная аллея</b><div class="ex">34 · 2 = <i class="a">?</i><br>340 · 2 = <i class="a">?</i><br>34 · 20 = <i class="a">?</i></div></div>
+      <div class="team t3 step"><span class="ico">⛲</span><b>Фонтан мечты</b><div class="ex">25 · 2 = <i class="a">?</i><br>250 · 2 = <i class="a">?</i><br>25 · 20 = <i class="a">?</i></div></div>
+      <div class="team t4 step"><span class="ico">🪑</span><b>Уютная скамейка</b><div class="ex">41 · 2 = <i class="a">?</i><br>410 · 2 = <i class="a">?</i><br>41 · 20 = <i class="a">?</i></div></div>
+      <div class="team t5 step"><span class="ico">🦋</span><b>Бабочки парка</b><div class="ex">42 · 2 = <i class="a">?</i><br>420 · 2 = <i class="a">?</i><br>42 · 20 = <i class="a">?</i></div></div>
+    </div>
+    <div class="center step" style="margin-top:2.5vh" data-onshow="showTeamAnswers"><span class="stamp" style="font-size:3.5vh">✅ Проверяем ответы!</span></div>
+  </div>
+</section>
+
+<!-- 12. Таймер -->
+<section class="slide" data-title="Таймер">
+  <div class="card center">
+    <span class="tag">Этап 6 · 10 минут</span>
+    <h2>⏳ Работаем в командах!</h2>
+    <div id="timer">10:00</div>
+    <div class="bar"><div id="tbar"></div></div>
+    <div class="phase"><span id="ph1">1 мин — роли и чтение</span><span id="ph2">5 мин — решаем</span><span id="ph3">4 мин — выступления</span></div>
+    <div style="margin-top:2.5vh;display:flex;gap:1vw;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="tStart()">▶ Старт</button>
+      <button class="btn orange" onclick="tPause()">⏸ Пауза</button>
+      <button class="btn gray" onclick="tReset(600)">↺ 10 мин</button>
+      <button class="btn gray" onclick="tReset(180)">3 мин</button>
+    </div>
+    <p style="margin-top:2vh;font-size:2.5vh">👑 капитан · ✏️ секретарь · 🧮 вычислители · 🔍 проверяющий · 🎤 спикер</p>
+  </div>
+</section>
+
+<!-- 13. Строим парк -->
+<section class="slide" data-title="Строим парк">
+  <div class="card">
+    <h2 style="margin-bottom:1vh">🏗️ Строим наш парк вместе!</h2>
+    <div id="park"><div class="path"></div><div class="fountain">⛲</div></div>
+    <div class="picker" id="picker">
+      <button data-e="🌸" data-t="0" class="sel" title="Цветочная поляна">🌸</button>
+      <button data-e="🌳" data-t="1" title="Зелёная аллея">🌳</button>
+      <button data-e="⛲" data-t="2" title="Фонтан мечты">⛲</button>
+      <button data-e="🪑" data-t="3" title="Уютная скамейка">🪑</button>
+      <button data-e="🦋" data-t="4" title="Бабочки парка">🦋</button>
+      <button data-e="⭐">⭐</button><button data-e="☀️">☀️</button><button data-e="🌷">🌷</button><button data-e="🌲">🌲</button>
+      <button class="btn gray" style="font-size:2vh" onclick="clearPark(event)">очистить</button>
+    </div>
+    <div class="score" id="score"></div>
+  </div>
+</section>
+
+<!-- 14. Парк готов (ИИ-картинка) -->
+<section class="slide" data-title="Парк готов">
+  <div class="card center">
+    <span class="tag">ИИ нарисовал — мы построили</span>
+    <h2>🌈 Наш математический парк готов!</h2>
+    <div class="imgwrap"><img id="parkImg" src="park.jpg" alt="Готовый парк"><div class="fallback" style="font-size:12vh;line-height:1.3;padding:3vh;background:linear-gradient(#b3e5fc 0 35%,#8bc34a 35%)">🌳🌸⛲🪑🦋<br>🌷🌲⭐🌼🌳</div></div>
+    <p class="step" style="margin-top:2vh">Этот парк построил <b>31 юный математик</b> — 5 команд вместе! 🤝</p>
+  </div>
+</section>
+
+<!-- 15. Проверь себя -->
+<section class="slide" data-title="Проверь себя">
+  <div class="card center">
+    <span class="tag">Этап 7 · 3 минуты · самостоятельно</span>
+    <h2>✍️ Проверь себя — математик!</h2>
+    <div class="grid g3">
+      <div class="box big math">32 · 2 = <span class="step hl">64</span></div>
+      <div class="box big math">320 · 2 = <span class="step hl">640</span></div>
+      <div class="box big math">32 · 20 = <span class="step hl">640</span></div>
+    </div>
+    <p style="margin-top:2vh">+ Запиши один пример с объяснением: <span class="math">32 · 2 = (30 + 2) · 2 = 64</span></p>
+    <div class="grid g3 step" style="margin-top:2vh">
+      <div class="box" style="border-color:#43a047">🏆 <b>3 верно</b><br>«Я всё умею!»</div>
+      <div class="box" style="border-color:#f9a825">👍 <b>2 верно</b><br>«Я почти всё понял!»</div>
+      <div class="box" style="border-color:#e53935">💪 <b>1 или 0</b><br>«Мне нужно ещё потренироваться!»</div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Рефлексия -->
+<section class="slide" data-title="Дерево знаний">
+  <div class="card">
+    <span class="tag">Этап 8 · Рефлексия</span>
+    <h2 style="margin-bottom:1vh">🌳 Дерево знаний</h2>
+    <div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:center;gap:2vw">
+      <div id="ktree"><div class="trunk"></div><div class="crown" id="crown"></div></div>
+      <div>
+        <p style="font-size:2.6vh">Выбери листочек и нажми на крону:</p>
+        <div class="lv" id="lv" style="flex-direction:column;align-items:stretch">
+          <button class="g sel" data-l="🟢">🟢 Я всё понял, могу объяснить другому</button>
+          <button class="y" data-l="🟡">🟡 Понял, но нужно потренироваться</button>
+          <button class="r" data-l="🔴">🔴 Пока трудно, нужна помощь</button>
+        </div>
+        <div class="cnt" id="lcnt">🟢 0 · 🟡 0 · 🔴 0</div>
+        <ul style="margin-top:1.5vh;padding-left:2vw;font-size:2.3vh">
+          <li style="font-size:2.3vh">Что нового узнали?</li>
+          <li style="font-size:2.3vh">Какой пример был интереснее?</li>
+          <li style="font-size:2.3vh">Как мы использовали ИИ?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16. ДЗ -->
+<section class="slide" data-title="Домашнее задание">
+  <div class="card center">
+    <span class="tag">Этап 9 · Итог и домашнее задание</span>
+    <h2>🏠 Домашнее задание</h2>
+    <p style="margin-bottom:1vh">Реши выражения и составь из них верные равенства и неравенства</p>
+    <table class="hw">
+      <tr><td class="math">32 · 2</td><td class="math">900 − 527</td><td class="math">640 : 8</td><td class="math">450 + 150</td></tr>
+      <tr><td class="math">120 + 253</td><td class="math">300 − 2</td><td class="math">900 : 3</td><td class="math">45 · 3</td></tr>
+    </table>
+    <p style="margin-top:2vh">Пример: <span class="math">900 − 527 = 120 + 253</span> &nbsp;·&nbsp; <span class="math">32 · 2 &lt; 640 : 8</span></p>
+  </div>
+</section>
+
+<!-- 17. Финал -->
+<section class="slide" data-title="Спасибо">
+  <div class="card center">
+    <video class="vid" id="vF" src="znayka-final.mp4" playsinline></video><div class="fallback" style="font-size:12vh" class="pop">🏆</div>
+    <h1>Вы — настоящие математики,<br>исследователи и архитекторы!</h1>
+    <p style="margin-top:2.5vh">Вместе мы построили красивый математический парк 🌸🌳⛲🪑🦋</p>
+    <p style="margin-top:1vh"><b>Спасибо за урок!</b></p>
+    <div style="margin-top:2.5vh"><button class="btn orange" onclick="confetti()">🎉 Салют!</button> <button class="btn" onclick="playOrSayText('vF','Спасибо вам, юные математики! Благодаря вам у нас самый красивый парк в городе. Вы настоящие архитекторы! До новых встреч!',1.15,1.0)">▶ Книжка-Знайка прощается</button></div>
+  </div>
+</section>
+
+<div id="nav"><button onclick="prev()">‹</button><div id="dots"></div><button onclick="next()">›</button></div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.title=s.dataset.title;d.onclick=()=>go(i,true);dots.appendChild(d)});
+const hooks={
+  crossRobot(){document.getElementById('wrongAns').classList.add('crossed')},
+  showTeamAnswers(){
+    const ans=[[46,460,460],[68,680,680],[50,500,500],[82,820,820],[84,840,840]];
+    document.querySelectorAll('.team').forEach((t,i)=>t.querySelectorAll('.a').forEach((a,j)=>{setTimeout(()=>{a.textContent=ans[i][j];a.classList.add('pop')},(i*3+j)*120)}));
+    setTimeout(confetti,1800);
+  }
+};
+function go(i,showAll){
+  if(i<0||i>=slides.length)return;
+  slides[cur].classList.remove('active');
+  cur=i;const s=slides[cur];
+  s.querySelectorAll('.step').forEach(st=>{st.classList.toggle('shown',!!showAll);if(showAll&&st.dataset.onshow)hooks[st.dataset.onshow]()});
+  s.classList.add('active');
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
+  document.querySelectorAll('video').forEach(v=>v.pause());speechSynthesis.cancel();
+  if(s.dataset.title==='Спасибо')setTimeout(confetti,600);
+}
+function next(){
+  const st=slides[cur].querySelector('.step:not(.shown)');
+  if(st){st.classList.add('shown');if(st.dataset.onshow)hooks[st.dataset.onshow]();}
+  else go(cur+1,false);
+}
+function prev(){go(cur-1,true)}
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
+  if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+  if(e.key==='f'||e.key==='F')toggleFS();
+});
+function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+
+/* голос (озвучка встроенным синтезатором речи браузера) */
+function say(text,pitch,rate){
+  if(!('speechSynthesis' in window)){alert('Озвучка не поддерживается в этом браузере');return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replace(/[«»]/g,''));
+  u.lang='ru-RU';u.pitch=pitch;u.rate=rate;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ru'));if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+speechSynthesis&&speechSynthesis.getVoices();
+
+/* видео: если файл лежит рядом — играет видео, иначе голос браузера */
+document.querySelectorAll('video.vid').forEach(v=>{v.addEventListener('loadeddata',()=>v.classList.add('ok'));v.load()});
+(function(){const im=document.getElementById('parkImg');im.onload=()=>im.classList.add('ok');if(im.complete&&im.naturalWidth)im.classList.add('ok')})();
+function playOrSayText(vid,text,p,r){const v=document.getElementById(vid);speechSynthesis.cancel();
+  if(v&&v.readyState>=2){if(v.style.position==='fixed'){v.style.cssText='';v.classList.add('ok')}v.currentTime=0;v.play()}else say(text,p,r)}
+function playOrSay(vid,textId,p,r){playOrSayText(vid,document.getElementById(textId).innerText,p,r)}
+function stopAll(){speechSynthesis.cancel();document.querySelectorAll('video').forEach(v=>v.pause())}
+/* разминка */
+function bloom(c){if(c.classList.contains('open'))return;c.classList.add('open');c.querySelector('.ans').textContent=c.querySelector('i').textContent;c.querySelector('.ans').classList.add('pop')}
+
+/* таймер */
+let total=600,left=600,tid=null;
+function draw(){const m=Math.floor(left/60),s=left%60;const el=document.getElementById('timer');el.textContent=m+':'+String(s).padStart(2,'0');el.classList.toggle('end',left===0);document.getElementById('tbar').style.width=(left/total*100)+'%';
+  const passed=total-left;['ph1','ph2','ph3'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  if(total===600){document.getElementById(passed<60?'ph1':passed<360?'ph2':'ph3').classList.add('on')}}
+function tStart(){if(tid)return;tid=setInterval(()=>{if(left>0){left--;draw();if(left===0){clearInterval(tid);tid=null;beep()}}},1000)}
+function tPause(){clearInterval(tid);tid=null}
+function tReset(n){tPause();total=left=n;draw()}
+function beep(){try{const a=new AudioContext();[0,.3,.6].forEach(t=>{const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.2)})}catch(e){}}
+draw();
+
+/* парк */
+const teams=[['Цветочная поляна','#ec4899'],['Зелёная аллея','#16a34a'],['Фонтан мечты','#0284c7'],['Уютная скамейка','#b45309'],['Бабочки парка','#7c3aed']];
+const counts=[0,0,0,0,0];
+let selE='🌸',selT=0;
+document.querySelectorAll('#picker button[data-e]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#picker button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selE=b.dataset.e;selT=b.dataset.t===undefined?null:+b.dataset.t});
+function drawScore(){document.getElementById('score').innerHTML=teams.map((t,i)=>`<div style="background:${t[1]}">${t[0]}: ${counts[i]}</div>`).join('')}
+drawScore();
+document.getElementById('park').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const it=document.createElement('div');it.className='item';it.textContent=selE;
+  const y=(e.clientY-r.top)/r.height;
+  it.style.left=(e.clientX-r.left)+'px';it.style.top=(e.clientY-r.top)+'px';it.style.fontSize=(3+y*5)+'vh';it.style.zIndex=Math.round(y*100);
+  e.currentTarget.appendChild(it);
+  if(selT!==null){counts[selT]++;drawScore()}
+});
+function clearPark(ev){ev.stopPropagation();document.querySelectorAll('#park .item').forEach(x=>x.remove());counts.fill(0);drawScore()}
+
+/* дерево знаний */
+let selL='🟢';const lc={'🟢':0,'🟡':0,'🔴':0};
+document.querySelectorAll('#lv button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lv button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b.dataset.l});
+document.getElementById('crown').addEventListener('click',e=>{
+  const t=document.getElementById('ktree').getBoundingClientRect();
+  const l=document.createElement('div');l.className='leaf';l.textContent=selL==='🟢'?'🍀':selL==='🟡'?'🍂':'🍁';
+  if(selL==='🟢')l.style.filter='hue-rotate(0deg)';
+  l.style.left=(e.clientX-t.left)+'px';l.style.top=(e.clientY-t.top)+'px';l.style.transform='translate(-50%,-50%)';
+  document.getElementById('ktree').appendChild(l);
+  lc[selL]++;document.getElementById('lcnt').textContent=`🟢 ${lc['🟢']} · 🟡 ${lc['🟡']} · 🔴 ${lc['🔴']}`;
+});
+
+/* конфетти */
+function confetti(){const e=['🌸','⭐','🦋','🌷','🎉','🌼','✨'];for(let i=0;i<40;i++){const c=document.createElement('div');c.className='conf';c.textContent=e[i%e.length];c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2.5+Math.random()*2.5)+'s';c.style.animationDelay=Math.random()*1+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),6000)}}
+
+go(0,false);
+</script>
+</body>
+</html>

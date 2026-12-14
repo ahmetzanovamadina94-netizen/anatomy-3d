@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Путешествие в математический парк — открытый урок, 3 класс</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;color:#1f3b2c;background:#cfeeff url(fon.jpg) center/cover fixed;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{background:rgba(255,255,255,.93);border-radius:32px;box-shadow:0 20px 50px rgba(20,80,40,.25);max-width:860px;width:100%;padding:36px 40px;display:grid;grid-template-columns:180px 1fr;gap:28px;align-items:center}
+.box img{width:100%;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
+.tag{display:inline-block;background:#ffb703;color:#fff;font-weight:700;border-radius:20px;padding:4px 14px;font-size:14px}
+h1{color:#2e7d32;font-size:34px;line-height:1.15;margin:10px 0 6px}
+p.sub{font-size:17px;margin-bottom:20px}
+.links{display:grid;gap:12px}
+a.btn{display:flex;align-items:center;gap:14px;text-decoration:none;color:#1f3b2c;background:#f1fbef;border:3px solid #c8e6c9;border-radius:18px;padding:12px 18px;font-size:18px;font-weight:700;transition:transform .15s,border-color .15s}
+a.btn:hover{transform:translateY(-2px);border-color:#43a047}
+a.btn.main{background:#43a047;color:#fff;border-color:#43a047}
+a.btn span{font-size:28px}
+a.btn small{display:block;font-weight:400;font-size:14px;opacity:.8}
+@media(max-width:640px){.box{grid-template-columns:1fr;text-align:center}.box img{width:140px;margin:auto}a.btn{text-align:left}}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="knizhka.png" alt="Книжка-Знайка">
+  <div>
+    <span class="tag">Открытый урок · Математика · 3 класс</span>
+    <h1>Путешествие в математический парк</h1>
+    <p class="sub">Приёмы умножения: 32 · 2, 320 · 2, 32 · 20</p>
+    <div class="links">
+      <a class="btn main" href="prezentaciya.html"><span>🌳</span><div>Интерактивная презентация<small>Говорящая Книжка-Знайка, робот, строим парк. Лучше в Chrome или Edge</small></div></a>
+      <a class="btn" href="Matematicheskiy-park.pptx" download><span>📊</span><div>Скачать PowerPoint (24 слайда)<small>Редактируемый файл с заметками учителя</small></div></a>
+      <a class="btn" href="materialy.html"><span>🖨️</span><div>Материалы для печати<small>Карточки команд, листы «Проверь себя», листочки рефлексии</small></div></a>
+      <a class="btn" href="prostaya-versiya.html"><span>✨</span><div>Простая версия презентации<small>Лёгкая, без встроенных картинок</small></div></a>
+      <a class="btn" href="kartinki.zip" download><span>🖼️</span><div>Картинки<small>Персонажи без фона и фоны</small></div></a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
