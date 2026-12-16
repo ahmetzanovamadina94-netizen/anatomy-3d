@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathX 1-апта: Сандар, кесте және ребустар</title>
+<meta name="description" content="ҰБТ математикалық сауаттылық, 1-апта: видеосабақ және 10 тапсырма.">
+<link rel="icon" href="../logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#183a5e;--sky:#8fb8e3;--pale:#dbe8f6;--red:#c2363a;--yel:#f2b33d;--paper:#f5f5f0;--card:#fdfdfb;--ink:#33475c;--ok:#1f7a55}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 Nunito,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,.opt,.n,.btn,.score b{font-family:Montserrat,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.top{background:var(--navy);color:var(--paper);padding:20px 0 120px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.bar img{height:44px;background:var(--paper);border-radius:12px;padding:7px 12px;display:block}
+.bar a{color:var(--paper);min-height:44px;display:inline-flex;align-items:center}
+h1{font-size:clamp(28px,6vw,46px);line-height:1.12;font-weight:800;margin:34px 0 12px;text-wrap:balance}
+.top p{color:#cfdff0;max-width:60ch}
+.video{margin-top:-88px;position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#0f2742;border:4px solid var(--card)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.soon{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--paper);padding:20px}
+.yt{margin-top:10px;font-size:16px}
+.yt a,.intro a{color:var(--navy);font-weight:700}
+.intro{margin:44px 0 8px}
+h2{font-size:clamp(22px,4.4vw,30px);line-height:1.2;color:var(--navy);font-weight:800}
+.intro p{margin-top:8px;max-width:62ch}
+.part{margin-top:40px;padding-top:26px;border-top:3px solid var(--sky)}
+.q{background:var(--card);border:2px solid var(--pale);border-radius:18px;padding:22px;margin-top:18px}
+.q h3{font-size:19px;line-height:1.42;color:var(--navy);font-weight:700}
+.n{color:var(--red);font-weight:800;margin-right:6px}
+.tw{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:420px;font-variant-numeric:tabular-nums}
+td,th{border:2px solid var(--pale);padding:8px 10px;text-align:center}
+th{background:var(--navy);color:var(--paper)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.opt{font-size:18px;font-weight:700;color:var(--navy);background:#fff;border:2px solid var(--sky);border-radius:12px;min-height:52px;padding:8px;cursor:pointer}
+.opt:hover:not(:disabled){background:var(--pale)}
+.opt:focus-visible,.btn:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opt:disabled{cursor:default;color:#5d7085;border-color:var(--pale)}
+.opt.bad,.opt.bad:disabled{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.opt.good,.opt.good:disabled{background:var(--yel);border-color:var(--navy);color:var(--navy)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;background:var(--pale)}
+.fb:empty{display:none}
+.fb b{color:var(--navy)}.fb.ok b:first-child{color:var(--ok)}.fb.no b:first-child{color:var(--red)}
+.end{background:var(--navy);color:var(--paper);border-radius:22px;padding:30px 26px;margin:44px 0 60px}
+.end h2{color:var(--paper)}
+.score{margin:10px 0 4px}.score b{font-size:40px;font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums}
+.btn{margin-top:18px;border:0;border-radius:12px;background:var(--yel);color:var(--navy);font-weight:800;font-size:17px;min-height:50px;padding:10px 22px;cursor:pointer}
+@media(max-width:560px){.opts{grid-template-columns:1fr 1fr}.q{padding:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="bar"><img src="../logo.png" alt="mathX"><a href="../">Пробный тест</a></div>
+<h1>1-апта. Сандар, кесте және ребустар</h1>
+<p>Алдымен видеоны көр, содан кейін төмендегі 10 тапсырманы өзің шығар.</p>
+</div></header>
+<main class="wrap">
+<div class="video" id="video"></div>
+<p class="yt" id="yt"></p>
+<section class="intro"><h2>Тапсырмалар</h2>
+<p>Есепті дәптерге шығарып ал да, жауабын таңда. Бірінші рет қателессең, көмек шығады және тағы бір мүмкіндігің бар. Ұпай тек бірінші реттен табылған жауапқа беріледі.</p></section>
+<div id="quiz"></div>
+<section class="end" aria-live="polite"><h2 id="et">Нәтижең</h2>
+<p class="score"><b id="sc">0</b> / 10</p><p id="em"></p>
+<button class="btn" id="reset" type="button">Қайтадан бастау</button></section>
+</main>
+<script>
+const VIDEO_ID = "up-pPt8D3JY";   // YouTube видеосының ID-і
+const PARTS = [
+ {t:"1-сабақ. Сандардың түрлері", q:[
+  {q:"Қатарынан келген төрт натурал санның қосындысы 90. Ең кіші санды тап.", o:["21","22","23","24"], a:0, h:"Ең кішісін x деп ал: x, x + 1, x + 2, x + 3.", s:"4x + 6 = 90, 4x = 84, x = 21. Тексеру: 21 + 22 + 23 + 24 = 90."},
+  {q:"Екі таңбалы сан цифрларының қосындысынан 4 есе үлкен. Бірлік цифры ондық цифрынан 3-ке артық. Осы санды тап.", o:["12","24","36","48"], a:2, h:"Төрт нұсқа да бірінші шартқа сай. Екінші шартты тексер.", s:"36 = 4 · (3 + 6) және 6 − 3 = 3. Қалғандарында цифрлардың айырмасы 3 емес."},
+  {q:"7*4 саны 9-ға бөлінуі үшін * орнына қандай цифр қою керек?", o:["2","5","7","8"], a:2, h:"Сан 9-ға бөлінсе, цифрларының қосындысы да 9-ға бөлінеді.", s:"7 + 4 = 11. 9-ға бөлінетін келесі сан 18, демек * = 18 − 11 = 7."},
+  {q:"Екі жай санның қосындысы 39. Олардың көбейтіндісін тап.", o:["38","74","108","140"], a:1, h:"39 тақ сан. Демек қосылғыштардың бірі жұп болуы керек.", s:"Жұп жай сан біреу ғана, ол 2. Екіншісі 39 − 2 = 37. Көбейтіндісі 2 · 37 = 74."},
+  {q:"Қай сан иррационал?", o:["√16","√7","2/3","−5"], a:1, h:"Түбірі бүтін санға шығатынын алып таста.", s:"√16 = 4, ол бүтін сан. 2/3 пен −5 рационал. √7 дәл шықпайды, сондықтан иррационал."}]},
+ {t:"2-сабақ. Кесте және ребустар", q:[
+  {q:"Ребус: ББ + Б = 96. Б қандай цифр?", o:["6","7","8","9"], a:2, h:"ББ = 10Б + Б = 11Б.", s:"11Б + Б = 12Б = 96, Б = 8. Тексеру: 88 + 8 = 96."},
+  {q:"Ребус: 2А + А4 = 90. А қандай цифр? (2А және А4 екі таңбалы сандар)", o:["4","5","6","7"], a:2, h:"2А = 20 + А, ал А4 = 10А + 4.", s:"20 + А + 10А + 4 = 90, 11А = 66, А = 6. Тексеру: 26 + 64 = 90."},
+  {q:"АБ − БА = 36. А − Б неге тең?", o:["3","4","6","9"], a:1, h:"АБ = 10А + Б, БА = 10Б + А. Бірінен бірін ал.", s:"АБ − БА = 9(А − Б) = 36, демек А − Б = 4."},
+  {q:"Тізбекті жалғастыр: 5, 9, 17, 33, ?", o:["49","57","65","66"], a:2, h:"Көршілес сандардың айырмасын жаз: 4, 8, 16.", s:"Айырма екі еселенеді, келесісі 32. 33 + 32 = 65."},
+  {q:"Айдос күнде неше минут есеп шығарғанын жазды. Неше күні ол орташадан көп шығарды?", t:[["Дс","Сс","Ср","Бс","Жм"],["40","55","35","50","70"]], o:["1","2","3","4"], a:1, h:"Алдымен орташасын тап: бес санның қосындысын 5-ке бөл.", s:"250 : 5 = 50. 50-ден көбі 55 пен 70, яғни 2 күн. 50-дің өзі орташаға тең, ол саналмайды."}]}
+];
+const $=s=>document.querySelector(s), L="ABCD", KEY="mathx-1-apta";
+let st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const ALL=PARTS.flatMap(p=>p.q);
+if(VIDEO_ID){
+ $("#video").innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO_ID+'?rel=0" title="mathX 1-апта видеосабағы" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+ $("#yt").innerHTML='Видео ашылмаса, <a href="https://youtu.be/'+VIDEO_ID+'">YouTube-тен көр</a>.';
+}else $("#video").innerHTML='<p class="soon">Видео жақында қосылады</p>';
+let k=0;
+$("#quiz").innerHTML=PARTS.map(p=>'<section class="part"><h2>'+p.t+'</h2>'+p.q.map(x=>{const i=k++;
+ const t=x.t?'<div class="tw"><table><tr>'+x.t[0].map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr><tr>'+x.t[1].map(c=>'<td>'+c+'</td>').join('')+'</tr></table></div>':'';
+ return '<article class="q" id="q'+i+'"><h3><span class="n">'+(i+1)+'.</span>'+x.q+'</h3>'+t+'<div class="opts">'+x.o.map((o,j)=>'<button type="button" class="opt" data-i="'+i+'" data-j="'+j+'">'+L[j]+') '+o+'</button>').join('')+'</div><div class="fb" role="status"></div></article>'}).join('')+'</section>').join('');
+function paint(i){
+ const x=ALL[i], t=st[i]||[], b=document.querySelectorAll('#q'+i+' .opt'), f=$('#q'+i+' .fb'), won=t.includes(x.a), done=won||t.length>1;
+ b.forEach((e,j)=>{e.className='opt'+(t.includes(j)&&j!==x.a?' bad':'')+(done&&j===x.a?' good':'');e.disabled=done||t.includes(j)});
+ f.className='fb'+(won?' ok':t.length?' no':'');
+ f.innerHTML=!t.length?'':won?'<b>'+(t.length===1?'Дұрыс!':'Екінші реттен таптың!')+'</b> '+x.s:done?'<b>Дұрысы '+L[x.a]+') '+x.o[x.a]+'.</b> '+x.s:'<b>Әзірге дұрыс емес.</b> Көмек: '+x.h;
+}
+function total(){
+ const s=ALL.filter((x,i)=>(st[i]||[])[0]===x.a).length, d=ALL.filter((x,i)=>(st[i]||[]).includes(x.a)||(st[i]||[]).length>1).length;
+ $("#sc").textContent=s;
+ $("#et").textContent=d===10?"Бірінші аптаны аяқтадың!":"Нәтижең";
+ $("#em").textContent=d<10?"Шығарылғаны: "+d+" / 10. Асықпа, әр есепті дәптерге жазып шығар."
+  :s>=9?"Керемет! Тақырып сенікі. Екінші аптаға дайынсың."
+  :s>=6?"Жақсы нәтиже. Қателескен есептеріңнің шешуін оқып, қайтадан өзің шығарып көр."
+  :"Бастама бар, ең бастысы сол. Видеоны тағы бір көріп, қайтадан бастап көр.";
+}
+$("#quiz").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const i=+b.dataset.i;(st[i]=st[i]||[]).push(+b.dataset.j);save();paint(i);total()});
+$("#reset").onclick=()=>{st={};save();ALL.forEach((_,i)=>paint(i));total();$(".intro").scrollIntoView()};
+ALL.forEach((_,i)=>paint(i));total();
+</script>
+</body>
+</html>
